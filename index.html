@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Welt der Städte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, Q2: calm, mature, working tool for iPads
+   IDEA an atlas workbook: legend colours, numbered materials, a skyline built from real UN data
+   PICTURE header skyline = ten largest agglomerations 2035, height = inhabitants; later a live ranking 1950–2035
+   COLOUR white ground, brick red city band, sea-teal support, ochre accent for hints
+   TYPE Archivo (atlas lettering) + Source Sans 3
+   LAYOUT brick band with title and skyline, sticky phase tabs, one phase at a time; on phone everything stacks */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121416);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#545b63,#a7aeb6);
+--line:light-dark(#dfe2e6,#2c3136);--panel:light-dark(#f5f6f7,#1a1d20);
+--city:light-dark(#b23f2b,#c9533d);--cityink:#fff;--sea:light-dark(#0f5e73,#5fb3c8);--seabg:light-dark(#e6f1f4,#15282e);
+--ochre:light-dark(#b9770e,#e2a33e);--ochbg:light-dark(#fbf1dd,#2a2214);
+--as:light-dark(#b23f2b,#d9674f);--la:light-dark(#0f5e73,#5fb3c8);--af:light-dark(#b9770e,#e2a33e);--eu:light-dark(#6b7480,#9aa3ad);--na:light-dark(#4b4f9a,#8f94e0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--city);color:var(--cityink);position:relative;overflow:hidden}
+.hd{padding-top:clamp(24px,4vw,48px);display:grid;gap:10px;position:relative;z-index:1}
+.kicker{font-size:15px;opacity:.9}
+h1{font-size:clamp(34px,5.4vw,52px);font-weight:800}
+.leit{font-size:clamp(18px,2.2vw,22px);max-width:40em;font-weight:600}
+.leit span{display:block;font-weight:400;font-size:15px;opacity:.9;margin-top:4px}
+.sky{position:relative;height:clamp(110px,16vw,170px);margin-top:14px}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.skycap{font-size:13px;opacity:.85;padding:6px 0 12px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+.tabs a{flex:none;display:flex;flex-direction:column;justify-content:center;min-height:48px;padding:6px 14px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;line-height:1.2}
+.tabs a small{font-weight:400;color:var(--mute);font-size:13px}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.tabs a[aria-current=page] small{color:inherit;opacity:.8}
+.tabs a:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+main{padding-block:clamp(20px,3vw,40px) 64px}
+section[data-phase]{display:none}
+section[data-phase].on{display:block}
+.phead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:20px}
+.phead h2{font-size:clamp(28px,3.6vw,40px)}
+.meta{color:var(--mute);font-size:15px;margin-top:6px}
+.btn{font:600 16px "Source Sans 3",sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--panel)}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.timer{white-space:nowrap;font-variant-numeric:tabular-nums}
+.timer.done{background:var(--city);border-color:var(--city);color:#fff}
+.task{border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,28px);margin-bottom:20px;background:var(--bg)}
+.tgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+.tnum{font:800 15px Archivo,sans-serif;color:var(--city)}
+.ttext{font:600 clamp(20px,2.3vw,24px)/1.3 Archivo,sans-serif;letter-spacing:-.01em;margin:6px 0 12px}
+.op{border-bottom:2px dotted var(--city);cursor:help}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{font-size:14px;padding:3px 10px;border-radius:99px;background:var(--seabg);color:var(--sea);font-weight:600;white-space:nowrap}
+.opdef{font-size:15px;color:var(--mute);margin:0 0 12px}
+textarea{width:100%;min-height:150px;font:16px/1.5 "Source Sans 3",sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);resize:vertical}
+.small{font-size:14px;color:var(--mute)}
+.hints h3{font-size:18px;margin-bottom:4px}
+.hrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.hbtn{font:600 15px "Source Sans 3",sans-serif;min-height:52px;border-radius:10px;border:1.5px solid var(--ochre);background:var(--bg);color:var(--ink);cursor:pointer;padding:4px 6px;line-height:1.2}
+.hbtn small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.hbtn[aria-pressed=true]{background:var(--ochre);color:#fff}
+.hbtn[aria-pressed=true] small{color:#fff;opacity:.9}
+.hbtn[disabled]{opacity:.35;cursor:not-allowed;border-style:dashed}
+.hint{background:var(--ochbg);border-radius:10px;padding:12px 16px;margin-top:8px;font-size:16px}
+.hint b.lv{display:block;font-family:Archivo,sans-serif;color:var(--ochre);font-size:14px;margin-bottom:2px}
+.hint ul,.hint ol{margin:6px 0;padding-left:20px}
+.hint p{margin:6px 0}
+.crit{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.crit label{display:flex;gap:10px;align-items:flex-start;padding:4px 0;font-size:16px;cursor:pointer}
+.crit input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--sea)}
+.stbl{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+.stbl th,.stbl td{border:1px solid color-mix(in srgb,var(--ochre) 40%,transparent);padding:6px 8px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+.reveal{border:2px dashed var(--line);border-radius:14px;padding:28px 20px;text-align:center}
+.reveal p{margin:0 0 12px;color:var(--mute)}
+.sich{display:none}
+.sich.on{display:block}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:14px;padding:clamp(16px,2.2vw,24px)}
+.card h3{font-size:20px;margin-bottom:8px}
+.card ul{margin:0;padding-left:20px}
+.card li{margin:5px 0}
+.big{font:800 clamp(22px,3vw,30px)/1.15 Archivo,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.yrs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.yrs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rank{display:grid;grid-template-columns:max-content minmax(7.5em,max-content) minmax(0,1fr) max-content;gap:6px 10px;align-items:center;font-size:15px}
+.rank .r{color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
+.rank .bar{height:18px;border-radius:3px;transition:width .5s ease}
+.rank .v{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tally{display:flex;height:30px;border-radius:6px;overflow:hidden;margin-top:12px}
+.tally div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;transition:flex-grow .5s ease}
+.formula{font:700 clamp(17px,2vw,20px)/1.35 Archivo,sans-serif;background:var(--seabg);color:var(--sea);border-radius:10px;padding:12px 16px;margin:8px 0}
+.q{font-size:clamp(20px,2.4vw,24px);font-family:Archivo,sans-serif;font-weight:600;border-left:5px solid var(--city);padding-left:14px;margin:6px 0 12px}
+.mb h3{font-size:19px;margin:18px 0 6px;color:var(--city)}
+.mb dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:0}
+.mb dt{font-weight:700}
+.mb dd{margin:0}
+@media(max-width:600px){.mb dl{grid-template-columns:minmax(0,1fr)}.mb dd{margin-bottom:6px}.hrow{grid-template-columns:minmax(0,1fr)}.rank{grid-template-columns:max-content minmax(6.5em,max-content) minmax(0,1fr) max-content;font-size:14px}}
+.toast{font-size:14px;color:var(--sea);margin-left:8px}
+.src{font-size:13px;color:var(--mute);margin-top:12px}
+@media(prefers-reduced-motion:reduce){.rank .bar,.tally div{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hd">
+    <div class="kicker">Q2 Geographie – Reihe „Metropolisierung und Marginalisierung“, 1. Sitzung</div>
+    <h1>Die Welt der Städte</h1>
+    <p class="leit">Metropolisierung und Marginalisierung – unvermeidliche Prozesse im Rahmen einer weltweiten Verstädterung?<span>Leitfrage der Reihe</span></p>
+  </div>
+  <div class="wrap"><div class="sky"><svg id="sky" aria-hidden="true"></svg></div>
+  <div class="skycap">Die Silhouette zeigt die zehn größten Agglomerationen 2035 (Prognose, UN DESA 2018). Die Höhe entspricht der Einwohnerzahl, von Delhi (43 Mio.) bis São Paulo (24 Mio.).</div></div>
+</header>
+
+<nav><div class="wrap tabs" id="tabs">
+  <a href="#einstieg">Einstieg<small>15 min</small></a>
+  <a href="#aa1">Arbeitsauftrag I<small>15 min, EA/PA</small></a>
+  <a href="#s1">Sicherung I<small>15 min</small></a>
+  <a href="#aa2">Arbeitsauftrag II<small>20 min, GA</small></a>
+  <a href="#s2">Sicherung II und Öffnung<small>20 min</small></a>
+  <a href="#merkblatt">Merkblatt<small>zum Mitnehmen</small></a>
+</div></nav>
+
+<main class="wrap">
+
+<section data-phase="einstieg">
+  <div class="phead"><div><h2>Einstieg</h2><div class="meta">Unterrichtsgespräch mit der Titelfolie, danach Lektüre des Einleitungstextes (AB A, BiBox S. 216)</div></div></div>
+  <div class="cols">
+    <div class="task">
+      <div class="tnum">Impuls</div>
+      <p class="ttext">Das Titelbild zeigt Mumbai: eine Hochhaus-Skyline hinter einem Marginalviertel. Um welche Prozesse kann es sich handeln?</p>
+      <textarea id="n-e1" placeholder="Ihre erste Vermutung …"></textarea>
+    </div>
+    <div class="task">
+      <div class="tnum">Nach dem Lesen</div>
+      <p class="ttext">Welche Fragen wirft der Einleitungstext für die Reihe auf?</p>
+      <textarea id="n-e2" placeholder="Fragen notieren, die wir an der Tafel sammeln …"></textarea>
+      <div class="reveal sich-gate" data-gate="e" style="margin-top:12px;padding:16px"><p>Abgleich nach dem Unterrichtsgespräch</p><button class="btn" data-open="e">Fragen des Textes zeigen</button></div>
+      <div class="sich" data-sich="e"><div class="card" style="margin-top:12px"><h3>Fragen, die der Text stellt</h3><ul>
+        <li>Was sind die Ursachen des städtischen Wachstums?</li>
+        <li>Wie verändert die Verstädterung das Stadtbild?</li>
+        <li>Wie verwundbar sind Städte, etwa bei einer Pandemie oder einer Naturgefahr?</li>
+        <li>Gehören Metropolisierung und Marginalisierung zwangsläufig zusammen?</li>
+        <li>Wie organisieren sich Menschen in Marginalvierteln?</li>
+        <li>Was bedeutet das für die Regierbarkeit der Städte?</li></ul></div></div>
+    </div>
+  </div>
+</section>
+
+<section data-phase="aa1">
+  <div class="phead"><div><h2>Arbeitsauftrag I</h2><div class="meta">Einzel- oder Partnerarbeit mit dem Arbeitsblatt A</div></div><button class="btn timer" data-min="15">Timer 15:00</button></div>
+  <div id="t-aa1"></div>
+</section>
+
+<section data-phase="s1">
+  <div class="phead"><div><h2>Sicherung I</h2><div class="meta">Besprechung im Plenum, danach hier abgleichen und ergänzen</div></div></div>
+  <div class="reveal sich-gate" data-gate="s1"><p>Erst aufdecken, wenn die Besprechung abgeschlossen ist.</p><button class="btn solid" data-open="s1">Sicherung I aufdecken</button></div>
+  <div class="sich" data-sich="s1">
+    <div class="cols">
+      <div class="card">
+        <p class="big" id="rank-head">1950 lagen fünf der zehn größten Agglomerationen in Europa und Nordamerika, 2035 keine mehr.</p>
+        <div class="small">Die zehn größten Agglomerationen in Mio. Einwohnern (M5, ab 2020 Prognose)</div>
+        <div class="yrs" id="yrs"></div>
+        <div class="rank" id="rank"></div>
+        <div class="tally" id="tally" aria-hidden="true"></div>
+        <div class="legend" id="legend"></div>
+        <div class="src">Quelle: UN DESA, World Urbanization Prospects 2018, nach M5 auf AB A</div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:16px"><h3>1 · Verteilung der Agglomerationen (M3)</h3><ul>
+          <li><b>Verstädterungsgrad</b> über 80 %: weite Teile Nord- und Südamerikas, Australien, Japan, Teile West- und Nordeuropas, Arabische Halbinsel. Unter 40 %: Teile Afrikas südlich der Sahara sowie Süd- und Südostasiens.</li>
+          <li><b>Agglomerationen über 10 Mio.</b> ballen sich in Süd- und Ostasien (China, Indien, Japan), daneben in Lateinamerika (Mexiko-Stadt, São Paulo, Buenos Aires), vereinzelt in Afrika (Kairo, Lagos, Kinshasa).</li>
+          <li><b>Kernbefund:</b> Relativer Verstädterungsgrad und Zahl der Megastädte fallen auseinander. Asien ist vergleichsweise wenig verstädtert, hat aber die meisten Megastädte, weil die Bevölkerung insgesamt sehr groß ist.</li>
+          <li><b>Lage:</b> Viele große Agglomerationen liegen an Küsten und Flussmündungen (z. B. Shanghai, Mumbai, Lagos, New York).</li></ul></div>
+        <div class="card"><h3>2 · Bedeutung von Megastädten</h3><ul>
+          <li><b>Demographisch:</b> Megastädte erreichen die Einwohnerzahl ganzer Staaten (M6: Tokio 37 Mio., Kanada 36,7 Mio.).</li>
+          <li><b>Global:</b> Seit 2007 lebt die Mehrheit der Menschen in Städten, 2018 rund 55 % (4,2 von 7,6 Mrd., M7). Nur etwa 1 Mrd. davon lebt in ökonomisch entwickelten Staaten.</li>
+          <li><b>Politisch und wirtschaftlich:</b> Megastädte sind Zentren politischer und ökonomischer Macht ihrer Länder.</li>
+          <li><b>Herausforderung:</b> Sie wachsen oft schneller, als Verwaltungen reagieren können. Sie sind verwundbar, und nicht alle Menschen haben an ihnen teil (Marginalisierung). Selbst ihre Einwohnerzahlen sind unsicher (M1).</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-phase="aa2">
+  <div class="phead"><div><h2>Arbeitsauftrag II</h2><div class="meta">Gruppenarbeit mit dem Arbeitsblatt B (M1 Karte, M3 Messung von Verwundbarkeit)</div></div><button class="btn timer" data-min="20">Timer 20:00</button></div>
+  <div id="t-aa2"></div>
+</section>
+
+<section data-phase="s2">
+  <div class="phead"><div><h2>Sicherung II und Öffnung</h2><div class="meta">Besprechung im Plenum mit der Karte, danach Ausblick</div></div></div>
+  <div class="reveal sich-gate" data-gate="s2"><p>Erst aufdecken, wenn die Besprechung abgeschlossen ist.</p><button class="btn solid" data-open="s2">Sicherung II aufdecken</button></div>
+  <div class="sich" data-sich="s2">
+    <div class="cols">
+      <div class="card"><h3>1 · Groß heißt nicht schnell</h3>
+        <p class="big">Die größten Städte wachsen kaum noch, die schnellsten liegen in Afrika.</p>
+        <div class="scroll"><table class="stbl"><thead><tr><th>Höchste Wachstumsrate</th><th>Höchste Einwohnerzahl</th></tr></thead><tbody>
+          <tr><td>Ouagadougou ↑ 6,1 %</td><td>Tokio 37,4 Mio. (↑ 0,3 %)</td></tr>
+          <tr><td>Daressalam ↑ 5,0 %</td><td>New York 20,3 Mio. (↑ 1,0 %)</td></tr>
+          <tr><td>Luanda ↑ 4,1 %</td><td>Mumbai 19,7 Mio. (↑ 2,1 %)</td></tr></tbody></table></div>
+        <p class="small">Werte der beschrifteten Städte in M1, Wachstumsraten für 2010–2025</p>
+      </div>
+      <div class="card"><h3>2 · Exposition ist nicht Verwundbarkeit</h3>
+        <div class="formula">Weltrisikoindex = Gefährdung (Exposition) × Verwundbarkeit</div>
+        <ul><li>Verwundbarkeit = Anfälligkeit + Mangel an Bewältigungskapazitäten + Mangel an Anpassungskapazitäten (M3)</li>
+        <li>Die Flächenfarben in M1 zeigen nur die <b>Exposition</b>. USA, Kanada, Australien und Japan sind sehr hoch exponiert, haben aber hohe Bewältigungskapazitäten (Regierungsführung, medizinische Versorgung, Versicherungsschutz). Ihre Verwundbarkeit ist deshalb geringer.</li></ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px"><h3>3 · Problemregionen</h3>
+      <p>Problematisch sind Räume, in denen <b>hohe Exposition</b>, <b>hohe Wachstumsraten</b> und vermutlich <b>hohe Verwundbarkeit</b> zusammentreffen, laut M1 zum Beispiel:</p>
+      <ul><li>Ostafrika (Tansania mit Daressalam ↑ 5,0 %, Madagaskar)</li><li>Süd- und Südostasien (Philippinen mit Manila ↑ 2,2 %, Indonesien)</li><li>Mittelamerika und das nördliche Südamerika (z. B. Kolumbien), dazu der Andenraum (Peru mit Lima ↑ 1,8 %)</li></ul>
+      <p>Schnelles Wachstum heißt dort oft: Die Stadt wächst ungeplant in gefährdete Flächen hinein, etwa in Überschwemmungsgebiete oder an Hänge. Genau hier berühren sich Verstädterung und Marginalisierung.</p>
+    </div>
+    <div class="task" style="margin-top:20px"><div class="tnum">Öffnung</div>
+      <p class="q">Was sind die Ursachen für das Wachstum von Megastädten?</p>
+      <p class="small">Notieren Sie eine begründete Vermutung. In der nächsten Sitzung prüfen wir sie an Städten in einem Industrie-, einem Schwellen- und einem Entwicklungsland.</p>
+      <textarea id="n-oe" placeholder="Meine Vermutung …"></textarea></div>
+  </div>
+</section>
+
+<section data-phase="merkblatt">
+  <div class="phead"><div><h2>Merkblatt: Die Welt der Städte</h2><div class="meta">Zentrale Inhalte der Sitzung zum Kopieren in Ihre Notizen</div></div><div><button class="btn solid" id="copy">Merkblatt kopieren</button><span class="toast" id="toast"></span></div></div>
+  <div class="reveal sich-gate" data-gate="mb"><p>Das Merkblatt wird am Ende der Stunde freigegeben.</p><button class="btn solid" data-open="mb">Merkblatt aufdecken</button></div>
+  <div class="sich" data-sich="mb"><div class="card mb" id="mbtext">
+    <h3>Begriffe (M1)</h3>
+    <dl><dt>Verstädterung</dt><dd>Ausdehnung, Vermehrung und Vergrößerung der Städte eines Raumes nach Zahl, Fläche und Einwohnern</dd>
+    <dt>Agglomerationsraum</dt><dd>regionale Konzentration von Gebäuden, Einwohnern, Arbeitsplätzen und Infrastruktur, monozentrisch oder polyzentrisch</dd>
+    <dt>Megastadt</dt><dd>je nach Definition mindestens 5, 8 oder 10 Mio. Einwohner, teils zusätzlich mindestens 2000 Einw./km²</dd>
+    <dt>Metastadt</dt><dd>über 20 Mio. Einwohner</dd>
+    <dt>Metropolisierung</dt><dd>Eine Stadt überragt die übrigen Städte eines Landes an Größe und Bedeutung.</dd>
+    <dt>Marginalisierung</dt><dd>wirtschaftliche, politische, soziale und räumliche Ausgrenzung eines Teils der Bevölkerung</dd></dl>
+    <h3>Verteilung und Bedeutung</h3>
+    <ul><li>Seit 2007 lebt die Mehrheit der Weltbevölkerung in Städten (2018: 55 %).</li>
+    <li>Der Verstädterungsgrad ist in Amerika, Australien und Teilen Europas am höchsten. Die meisten Megastädte liegen aber in Süd- und Ostasien.</li>
+    <li>Der Schwerpunkt verlagert sich: 1950 lagen fünf der zehn größten Agglomerationen in Europa und Nordamerika, 2035 voraussichtlich keine mehr. Dann liegen sechs in Asien und zwei in Afrika.</li>
+    <li>Megastädte erreichen die Einwohnerzahl ganzer Staaten und sind politische und wirtschaftliche Machtzentren. Sie wachsen oft schneller, als Verwaltungen steuern können.</li></ul>
+    <h3>Wachstum und Risiko</h3>
+    <ul><li>Die größten Städte wachsen langsam (Tokio ↑ 0,3 %). Die höchsten Wachstumsraten haben kleinere Städte in Afrika südlich der Sahara (Ouagadougou ↑ 6,1 %).</li>
+    <li>Weltrisikoindex = Exposition × Verwundbarkeit. Hohe Exposition allein bedeutet kein hohes Risiko, entscheidend sind Bewältigungs- und Anpassungskapazitäten.</li>
+    <li>Problemregionen, in denen hohe Exposition auf schnelles Wachstum trifft: Ostafrika, Süd- und Südostasien, Mittelamerika und das nördliche Südamerika.</li></ul>
+    <h3>Offene Frage für die nächste Sitzung</h3>
+    <p style="margin:0">Was sind die Ursachen für das Wachstum von Megastädten? Sind Metropolisierung und Marginalisierung unvermeidlich?</p>
+  </div></div>
+</section>
+</main>
+
+<script>
+{
+const REG={AS:["Asien","--as"],LA:["Lateinamerika","--la"],AF:["Afrika","--af"],EU:["Europa","--eu"],NA:["Nordamerika","--na"]};
+const M5={
+"1950":[["New York/Newark",12,"NA"],["Tokio",11,"AS"],["London",8,"EU"],["Osaka",7,"AS"],["Paris",6,"EU"],["Moskau",5,"EU"],["Buenos Aires",5,"LA"],["Chicago",5,"NA"],["Kalkutta",5,"AS"],["Shanghai",4,"AS"]],
+"1990":[["Tokio",33,"AS"],["Osaka-Kobe",18,"AS"],["New York/Newark",16,"NA"],["Mexiko-Stadt",16,"LA"],["São Paulo",15,"LA"],["Mumbai",12,"AS"],["Kairo",11,"AF"],["Kalkutta",11,"AS"],["Los Angeles",11,"NA"],["Seoul",11,"AS"]],
+"2020":[["Tokio",37,"AS"],["Delhi",30,"AS"],["Shanghai",27,"AS"],["São Paulo",22,"LA"],["Mexiko-Stadt",22,"LA"],["Dhaka",21,"AS"],["Kairo",21,"AF"],["Peking",20,"AS"],["Mumbai",20,"AS"],["Osaka",19,"AS"]],
+"2035":[["Delhi",43,"AS"],["Tokio",36,"AS"],["Shanghai",34,"AS"],["Dhaka",31,"AS"],["Kairo",29,"AF"],["Mumbai",27,"AS"],["Kinshasa",27,"AF"],["Mexiko-Stadt",25,"LA"],["Peking",25,"AS"],["São Paulo",24,"LA"]]};
+let cur="1950";
+const words=["keine","eine","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn"];
+const OPS={
+ beschreiben:"Anforderungsbereich I: Sachverhalte strukturiert und fachsprachlich angemessen mit eigenen Worten wiedergeben, noch ohne Erklärung oder Wertung.",
+ erläutern:"Anforderungsbereich II: Sachverhalte im Zusammenhang darstellen und mit zusätzlichen Informationen und Beispielen nachvollziehbar machen.",
+ benennen:"Anforderungsbereich I: Informationen zielgerichtet und ohne Erläuterung angeben.",
+ auflisten:"Anforderungsbereich I: Informationen ohne Erläuterung zusammenstellen, wie beim Nennen.",
+ herausarbeiten:"Anforderungsbereich II: Aus Materialien Sachverhalte ermitteln, die dort nicht ausdrücklich stehen, und Zusammenhänge zwischen ihnen herstellen."};
+const TASKS={aa1:[
+{id:"a1",n:"I.1",op:"beschreiben",pre:"",text:"Beschreiben Sie die Verteilung der städtischen Agglomeration weltweit.",mats:["AB A: M3 Karte","Atlas"],
+ hints:[
+ "<p>M3 hat <b>zwei Informationsebenen</b>: Die Flächenfarben zeigen den Anteil der Stadtbevölkerung (Verstädterungsgrad), die Kreise die Agglomerationen nach Einwohnerzahl.</p><p>Beschreiben Sie beide Ebenen zuerst getrennt, vom Gesamtbild über die Großräume zu Besonderheiten. Setzen Sie sie dann zueinander in Beziehung. Beschreiben heißt: noch nicht erklären.</p>",
+ "<ul><li>In welchen Großräumen ballen sich die Agglomerationen mit über 10 Mio. Einwohnern?</li><li>Welche Großräume haben einen Verstädterungsgrad über 80 %, welche unter 40 %?</li><li>Decken sich die beiden Muster? Gibt es Räume mit vielen Großstädten, aber geringem Verstädterungsgrad, oder umgekehrt?</li><li>Wo liegen die großen Agglomerationen naturräumlich: an Küsten, an Flussmündungen, im Binnenland?</li></ul>",
+ "<p>Satzbausteine für einen zusammenhängenden Text:</p><ol><li>Insgesamt zeigt M3 eine sehr ungleiche Verteilung der …</li><li>Der Schwerpunkt der Agglomerationen mit über 10 Mio. Einwohnern liegt in …, z. B. …</li><li>Einen Verstädterungsgrad von über 80 % weisen dagegen vor allem … auf.</li><li>Auffällig ist, dass z. B. Indien trotz eines Verstädterungsgrades von nur 20 bis 40 % …</li><li>Viele der größten Agglomerationen liegen …</li></ol>"],
+ crit:["Ich habe beide Kartenebenen beschrieben (Verstädterungsgrad und Agglomerationen).","Ich nenne Großräume mit Beispielstädten.","Ich benenne den Gegensatz zwischen Verstädterungsgrad und Zahl der Megastädte.","Ich beschreibe die Lage (Küste, Flussmündung).","Ich verwende Fachbegriffe und erkläre noch nicht."]},
+{id:"a2",n:"I.2",op:"erläutern",text:"Erläutern Sie die Bedeutung von Megastädten.",mats:["AB A: Einleitungstext","M1 Definitionen","M6","M7"],
+ hints:[
+ "<p>Erläutern heißt: Bedeutung im Zusammenhang darstellen und jede Aussage mit einem <b>Beleg aus den Materialien</b> stützen.</p><p>Denken Sie in Dimensionen: demographisch, politisch-wirtschaftlich, global, und als Herausforderung.</p>",
+ "<ul><li>M6: Mit welchen Staaten lassen sich Megastädte vergleichen, und was folgt daraus?</li><li>M7: Wie viele Menschen leben weltweit in Städten, und in welchen Staaten?</li><li>Einleitungstext: Welche Rolle spielen die Zentren politisch und ökonomisch?</li><li>Was meint die Überschrift „größer, bedeutungsvoller, vulnerabler“?</li><li>M1: Warum sind die Einwohnerzahlen von Megastädten oft unsicher?</li></ul>",
+ "<p>Ordnen Sie Ihre Erläuterung in dieser Struktur. Die erste Zeile ist ausgefüllt:</p><div class='scroll'><table class='stbl'><thead><tr><th>Dimension</th><th>Aussage</th><th>Beleg</th></tr></thead><tbody><tr><td>demographisch</td><td>Megastädte haben die Einwohnerzahl ganzer Staaten.</td><td>M6: Tokio 37 Mio., Kanada 36,7 Mio.</td></tr><tr><td>global</td><td>…</td><td>M7: …</td></tr><tr><td>politisch-wirtschaftlich</td><td>…</td><td>Einleitungstext</td></tr><tr><td>Herausforderung</td><td>…</td><td>Einleitungstext, M1</td></tr></tbody></table></div><p>Formulieren Sie daraus einen Text mit Verknüpfungen wie „Daraus folgt …“ oder „Das zeigt sich daran, dass …“.</p>"],
+ crit:["Ich erläutere mindestens drei Dimensionen.","Jede Aussage ist mit einem Material belegt.","Ich gehe auch auf die Kehrseite ein (Verwundbarkeit, Steuerbarkeit).","Meine Aussagen sind verknüpft und nicht nur aufgezählt."]}],
+aa2:[
+{id:"b1",n:"II.1",op:"benennen",text:"Benennen Sie drei Städte mit der höchsten Wachstumsrate und der höchsten Bevölkerungszahl.",mats:["AB B: M1 Karte"],
+ hints:[
+ "<p>Lesen Sie die zweite Legende. Jede Säule steht für eine Stadt: Die <b>Höhe</b> der Säule zeigt die Größenklasse, der <b>Grauton</b> die Wachstumsklasse im Zeitraum 2010 bis 2025.</p><p>Bei den beschrifteten Städten stehen die genauen Werte daneben: ↑ für die Wachstumsrate, danach die Einwohner in Mio. Achtung: Gefragt sind <b>zwei getrennte</b> Ranglisten.</p>",
+ "<ul><li>Suchen Sie unter den beschrifteten Städten die höchsten %-Werte. Auf welchem Kontinent liegen sie?</li><li>Suchen Sie die höchsten Einwohnerzahlen. Wo liegen diese Städte?</li><li>Vergleichen Sie: Wachsen die größten Städte auch am schnellsten?</li></ul>",
+ "<p>Ergänzen Sie:</p><ul><li><b>Höchste Wachstumsrate:</b> Ouagadougou (↑ 6,1 %), … (↑ 5,0 %), … (↑ 4,1 %). Alle drei liegen in …</li><li><b>Höchste Einwohnerzahl:</b> Tokio (37,4 Mio.), … (20,3 Mio.), … (19,7 Mio.)</li></ul><p>Notieren Sie, was Ihnen am Vergleich der beiden Listen auffällt.</p>"],
+ crit:["Ich habe zwei getrennte Listen mit je drei Städten.","Ich nenne die Werte aus der Karte.","Ich habe notiert, was der Vergleich zeigt."]},
+{id:"b2",n:"II.2",op:"auflisten",pre:"Listen Sie",text:"Listen Sie je fünf Länder mit sehr hoher und sehr geringer städtischer Verwundbarkeit gegenüber Naturgefahren auf.",mats:["AB B: M1 Karte","M3 Messung von Verwundbarkeit","Atlas"],
+ hints:[
+ "<p>Prüfen Sie zuerst genau, was die Flächenfarben in M1 darstellen. Die Legende ist präziser als der Kartentitel. Ziehen Sie dann M3 heran.</p>",
+ "<p>Die Flächenfarben zeigen die <b>Exposition</b> der Stadtbevölkerung gegenüber Naturgefahren. Laut M3 ist Exposition aber nur die <b>Gefährdung</b>. Verwundbarkeit setzt sich aus Anfälligkeit sowie mangelnden Bewältigungs- und Anpassungskapazitäten zusammen.</p><p>Frage: Ist eine Stadtbevölkerung in den USA genauso verwundbar wie eine in Peru, nur weil beide sehr hoch exponiert sind?</p>",
+ "<ol><li>Listen Sie nach M1 je fünf Länder mit <b>sehr hoher</b> (lila) und <b>sehr geringer</b> (grün) Exposition auf. Den Atlas nutzen Sie zur Bestimmung der Länder. Zum Start: sehr hoch zum Beispiel USA, Kanada, Australien, …; sehr gering zum Beispiel Mongolei, Paraguay, …</li><li>Kennzeichnen Sie mithilfe von M3, bei welchen Ländern die Verwundbarkeit vermutlich deutlich geringer oder höher ist, als die Exposition nahelegt. Begründen Sie mit einem Indikator aus M3, z. B. Qualität der Regierungsführung oder Versicherungsschutz.</li></ol>"],
+ crit:["Ich habe je fünf Länder zugeordnet.","Ich habe erkannt, dass M1 die Exposition zeigt und nicht die Verwundbarkeit.","Ich begründe mindestens einmal mit einem Indikator aus M3."]},
+{id:"b3",n:"II.3",op:"herausarbeiten",pre:"Arbeiten Sie",text:"Arbeiten Sie Problemregionen heraus, bei denen eine hohe Exposition mit hohen städtischen Wachstumsraten einhergeht.",mats:["AB B: M1 Karte","M3"],
+ hints:[
+ "<p>Herausarbeiten heißt: Zusammenhänge finden, die nicht direkt in der Karte stehen. Legen Sie gedanklich beide Kartenebenen übereinander: rote und lila Flächen sowie dunkle Säulen (über 2 % Wachstum).</p>",
+ "<ul><li>Gehen Sie die Kontinente systematisch durch: Wo stehen dunkle Säulen auf roten oder lila Flächen?</li><li>Schauen Sie besonders auf Ostafrika, Süd- und Südostasien, Mittelamerika und das nördliche Südamerika.</li><li>Was bedeutet schnelles Wachstum für die Bebauung gefährdeter Flächen? Welche Kapazitäten aus M3 fehlen dort vermutlich?</li></ul>",
+ "<p>Füllen Sie diese Struktur für mindestens drei Regionen. Die erste Zeile ist ausgefüllt:</p><div class='scroll'><table class='stbl'><thead><tr><th>Problemregion</th><th>Beleg aus M1</th><th>Warum problematisch? (M3)</th></tr></thead><tbody><tr><td>Ostafrika</td><td>Tansania hoch exponiert, Daressalam ↑ 5,0 %</td><td>schnelles, oft ungeplantes Wachstum; vermutlich geringe Bewältigungskapazitäten</td></tr><tr><td>Südostasien</td><td>…</td><td>…</td></tr><tr><td>…</td><td>…</td><td>…</td></tr></tbody></table></div>"],
+ crit:["Ich nenne mindestens drei Problemregionen.","Jede Region ist mit Exposition und Wachstum aus M1 belegt.","Ich stelle einen Bezug zur Verwundbarkeit (M3) her."]}]};
+
+const ls={get(k){try{return localStorage.getItem("wds-"+k)}catch(e){return null}},set(k,v){try{localStorage.setItem("wds-"+k,v)}catch(e){}}};
+
+function taskHTML(t){
+ const op=`<span class="op" title="${OPS[t.op]}">${t.op}</span>`;
+ const txt=t.text.replace(new RegExp(t.op.charAt(0).toUpperCase()+t.op.slice(1)),m=>`<span class="op" title="${OPS[t.op]}">${m}</span>`);
+ const lv=["Hilfe 1","Hilfe 2","Hilfe 3"],sub=["Vorgehen","Lenkfragen","Struktur"];
+ return `<article class="task"><div class="tgrid"><div>
+  <div class="tnum">Aufgabe ${t.n}</div><p class="ttext">${t.op==="auflisten"||t.op==="herausarbeiten"?t.text:txt}</p>
+  <div class="chips">${t.mats.map(m=>`<span class="chip">${m}</span>`).join("")}</div>
+  <p class="opdef"><b>Operator ${t.op}:</b> ${OPS[t.op].replace(/^Anforderungsbereich (I+):/,"AFB $1:")}</p>
+  <textarea id="n-${t.id}" placeholder="Ihre Bearbeitung …"></textarea>
+  <div class="small">Wird nur auf diesem Gerät zwischengespeichert.</div></div>
+  <div class="hints"><h3>Gestufte Hilfen</h3><div class="small">Arbeiten Sie zuerst ohne Hilfe. Öffnen Sie eine Hilfe erst, wenn Sie nicht weiterkommen. Jede Stufe gibt mehr vor.</div>
+  <div class="hrow">${lv.map((l,i)=>`<button class="hbtn" data-t="${t.id}" data-i="${i}" aria-pressed="false" ${i?"disabled":""}>${l}<small>${sub[i]}</small></button>`).join("")}</div>
+  <div id="h-${t.id}"></div>
+  <div class="crit"><h3 style="font-size:16px">Prüfen Sie Ihr Ergebnis</h3>${t.crit.map((c,i)=>`<label><input type="checkbox" id="c-${t.id}-${i}">${c}</label>`).join("")}</div>
+ </div></div></article>`}
+document.getElementById("t-aa1").innerHTML=TASKS.aa1.map(taskHTML).join("");
+document.getElementById("t-aa2").innerHTML=TASKS.aa2.map(taskHTML).join("");
+const all=[...TASKS.aa1,...TASKS.aa2];
+
+function showHints(id,upto){
+ const t=all.find(x=>x.id===id);
+ document.getElementById("h-"+id).innerHTML=t.hints.slice(0,upto+1).map((h,i)=>`<div class="hint"><b class="lv">Hilfe ${i+1}: ${["Vorgehen","Lenkfragen","Struktur"][i]}</b>${h}</div>`).join("");
+ document.querySelectorAll(`.hbtn[data-t="${id}"]`).forEach(b=>{const i=+b.dataset.i;b.setAttribute("aria-pressed",i<=upto);b.disabled=i>upto+1});
+ ls.set("h-"+id,upto)}
+document.addEventListener("click",e=>{
+ const hb=e.target.closest(".hbtn");if(hb&&!hb.disabled){showHints(hb.dataset.t,+hb.dataset.i);return}
+ const op=e.target.closest("[data-open]");if(op){openSich(op.dataset.open);return}
+ const yb=e.target.closest("#yrs button");if(yb){drawRank(yb.dataset.y);return}
+ const tb=e.target.closest(".timer");if(tb){timer(tb)}});
+all.forEach(t=>{const v=ls.get("h-"+t.id);if(v!==null)showHints(t.id,+v)});
+
+function openSich(k){
+ document.querySelectorAll(`[data-gate="${k}"]`).forEach(g=>g.style.display="none");
+ document.querySelectorAll(`[data-sich="${k}"]`).forEach(s=>s.classList.add("on"));
+ ls.set("s-"+k,"1");if(k==="s1")drawRank(cur)}
+["e","s1","s2","mb"].forEach(k=>{if(ls.get("s-"+k))openSich(k)});
+
+document.querySelectorAll("textarea").forEach(ta=>{const v=ls.get(ta.id);if(v)ta.value=v;ta.addEventListener("input",()=>ls.set(ta.id,ta.value))});
+document.querySelectorAll(".crit input").forEach(cb=>{cb.checked=ls.get(cb.id)==="1";cb.addEventListener("change",()=>ls.set(cb.id,cb.checked?"1":""))});
+
+/* phases */
+const phases=[...document.querySelectorAll("section[data-phase]")].map(s=>s.dataset.phase);
+function route(){
+ const h=location.hash.slice(1),p=phases.includes(h)?h:"einstieg";
+ document.querySelectorAll("section[data-phase]").forEach(s=>s.classList.toggle("on",s.dataset.phase===p));
+ document.querySelectorAll("#tabs a").forEach(a=>{const on=a.getAttribute("href")==="#"+p;a.toggleAttribute("aria-current",on);if(on)a.setAttribute("aria-current","page");if(on)a.scrollIntoView({block:"nearest",inline:"nearest"})});
+ if(p==="s1")drawRank(cur)}
+window.addEventListener("hashchange",()=>{route();window.scrollTo({top:document.querySelector("nav").offsetTop,behavior:"auto"})});
+route();
+
+/* timer */
+const timers=new Map();
+function fmt(s){return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`}
+function timer(b){
+ const m=+b.dataset.min;
+ if(timers.has(b)){clearInterval(timers.get(b));timers.delete(b);b.classList.remove("done");b.textContent=`Timer ${fmt(m*60)}`;return}
+ let s=m*60;b.textContent=`noch ${fmt(s)}`;
+ const iv=setInterval(()=>{s--;if(s<=0){clearInterval(iv);b.textContent="Zeit ist um";b.classList.add("done");return}b.textContent=`noch ${fmt(s)}`},1000);
+ timers.set(b,iv)}
+
+/* M5 ranking */
+
+document.getElementById("yrs").innerHTML=Object.keys(M5).map(y=>`<button class="btn" data-y="${y}" aria-pressed="false">${y}${+y>2018?"*":""}</button>`).join("");
+document.getElementById("legend").innerHTML=Object.values(REG).map(([n,c])=>`<span><i style="background:var(${c})"></i>${n}</span>`).join("")+`<span class="small">* Prognose</span>`;
+
+function drawRank(y){
+ cur=y;const d=M5[y],max=43;
+ document.querySelectorAll("#yrs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.y===y));
+ document.getElementById("rank").innerHTML=d.map((r,i)=>`<span class="r">${i+1}</span><span>${r[0]}</span><span><span class="bar" style="display:block;width:${(r[1]/max*100).toFixed(1)}%;background:var(${REG[r[2]][1]})"></span></span><span class="v">${r[1]} Mio.</span>`).join("");
+ const cnt={};d.forEach(r=>cnt[r[2]]=(cnt[r[2]]||0)+1);
+ document.getElementById("tally").innerHTML=Object.keys(REG).filter(k=>cnt[k]).map(k=>`<div style="flex-grow:${cnt[k]};background:var(${REG[k][1]})">${cnt[k]}</div>`).join("");
+ const wn=(cnt.EU||0)+(cnt.NA||0),as=cnt.AS||0;
+ document.getElementById("rank-head").textContent= y==="1950"
+  ? `1950 lagen ${words[wn]} der zehn größten Agglomerationen in Europa und Nordamerika, die größte hatte 12 Mio. Einwohner.`
+  : `${y}${+y>2018?" (Prognose)":""}: ${words[wn]} in Europa und Nordamerika, ${words[as]} in Asien. Die größte hat ${d[0][1]} Mio. Einwohner.`}
+drawRank(cur);
+
+/* header skyline from 2035 data */
+const sky=document.getElementById("sky");
+function drawSky(){
+ const W=sky.clientWidth,H=sky.clientHeight;if(!W)return;
+ const d=M5["2035"],n=d.length,gap=Math.max(4,W*.012),bw=Math.min(90,(W-gap*(n-1))/n),x0=(W-(bw*n+gap*(n-1)))/2;
+ let s="";
+ d.forEach((r,i)=>{const h=r[1]/43*(H-6),x=x0+i*(bw+gap),y=H-h;
+  s+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="#fff" fill-opacity="${(.16+.03*(i%3)).toFixed(2)}"/>`;
+  s+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw*.18).toFixed(1)}" height="${h.toFixed(1)}" fill="#fff" fill-opacity=".14"/>`;
+  const rows=Math.floor((h-10)/12),cols=Math.max(1,Math.floor((bw-10)/12));
+  for(let a=0;a<rows;a++)for(let b=0;b<cols;b++){if(((a*7+b*3+i)%5)===0)continue;s+=`<rect x="${(x+bw*.24+b*12).toFixed(1)}" y="${(y+8+a*12).toFixed(1)}" width="5" height="5" fill="#fff" fill-opacity=".28"/>`}});
+ s+=`<rect x="0" y="${H-2}" width="${W}" height="2" fill="#fff" fill-opacity=".5"/>`;
+ sky.innerHTML=s}
+const skyRO=new ResizeObserver(drawSky);skyRO.observe(sky);
+
+/* copy Merkblatt */
+document.getElementById("copy").addEventListener("click",async()=>{
+ const el=document.getElementById("mbtext"),toast=document.getElementById("toast");
+ if(!el.closest(".sich").classList.contains("on")){toast.textContent="Erst aufdecken";return}
+ const txt="Die Welt der Städte – Merkblatt (Q2 Geographie)\n\n"+el.innerText;
+ try{await navigator.clipboard.writeText(txt);toast.textContent="Kopiert"}catch(e){toast.textContent="Kopieren nicht möglich, bitte markieren"}
+ setTimeout(()=>toast.textContent="",2500)});
+}
+</script>
+</body>
+</html>
